@@ -5,7 +5,7 @@ the environment and `.env` files (`Env`), and the application's settings as
 one tree read by dotted path (`Config`), loaded from JSON files or set in
 code, with typed sections filled by reflection.
 
-```grav
+```typescript
 import "std"
 import "apogee-config"
 
