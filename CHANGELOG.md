@@ -6,6 +6,10 @@ compiler versions it builds with.
 
 ## Unreleased
 
+- Needs grav 1.15.0 or later: with 1.14, the standard library's `Pool` and
+  `Locale` hid names of the packages' own.
+- README: code examples are coloured on GitHub.
+
 ## 0.2.0 (2026-11-20)
 
 ### Requirements
