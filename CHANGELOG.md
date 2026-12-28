@@ -6,6 +6,21 @@ compiler versions it builds with.
 
 ## Unreleased
 
+### Requirements
+
+- Needs grav 1.24.0-beta.8 or later, for variadic methods and `Format.isLong`.
+
+### Added
+
+- `Env.require("APP_KEY", "DB_URL")` and `Config.require("app.key", "app.url")`: the names
+  written out, beside the forms that take an array.
+
+### Fixed
+
+- A `"${NAME}"` placeholder whose value is a whole number past 32 bits (a phone number, a
+  timestamp in milliseconds) is a `long`; it became a `double`. A value of `0.50` or `.5` is
+  a number; it stayed text.
+
 ## 0.2.1 (2026-12-09)
 
 - Needs grav 1.15.0 or later: with 1.14, the standard library's `Pool` and

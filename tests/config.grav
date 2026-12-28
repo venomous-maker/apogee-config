@@ -174,3 +174,30 @@ test "Config: the facade, and require" {
     Config.reset();
     assertEq(Config.has("app.key"), false);
 }
+
+test "require: the names written out, or an array" {
+    Config.reset();
+    Config.set("app.key", "k");
+    Env.set("GRAV_TEST_A", "1");
+    let all = new Array<string>();
+    try { Config.require("app.key", "app.url", "app.name"); } catch (e: ConfigError) { all.push(e.message()); }
+    try { Env.require("GRAV_TEST_A", "GRAV_TEST_B"); } catch (e: ConfigError) { all.push(e.message()); }
+    try { Env.require(["GRAV_TEST_C"]); } catch (e: ConfigError) { all.push(e.message()); }
+    Config.require("app.key");
+    assertEq(Str.join(all, "|"), "missing configuration: app.url, app.name|missing environment variable(s): GRAV_TEST_B|missing environment variable(s): GRAV_TEST_C");
+    Config.reset();
+}
+
+test "placeholders: numbers past 32 bits stay whole, and any decimal is a number" {
+    Env.set("BIG", "254712345678"); Env.set("NEG", "-1"); Env.set("HALF", "0.50"); Env.set("VER", "1.2.3"); Env.set("NONE", "");
+    let big = ConfigRepository.placeholder("\${BIG}");
+    assertEq("${big is long} ${big}", "true 254712345678");
+    assertEq("${ConfigRepository.placeholder("\${NEG}") is long} ${ConfigRepository.placeholder("\${HALF}") is double} ${ConfigRepository.placeholder("\${VER}") is string} ${ConfigRepository.placeholder("\${NONE}") is string}", "true true true true");
+    Env.reset();
+}
+
+test "a setting that is null is there; the fallback is for one that is not" {
+    let c = new ConfigRepository();
+    c.set("a.b", null);
+    assertEq("${c.has("a.b")} ${c.get("a.b", 7) == null} ${c.get("a.c", 7)}", "true true 7");
+}
