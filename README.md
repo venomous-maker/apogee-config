@@ -39,7 +39,7 @@ DB_URL=postgres://${DB_HOST}:${DB_PORT:-5432}/app
   each over the last.
 - `Env.get(key, fallback)`, `getInt`, `getFloat`, `getBool` (true/false,
   1/0, yes/no, on/off), `getList` (comma-separated), `has`, `set`, `reset`.
-- `Env.require(keys)`: one `ConfigError` naming every missing variable.
+- `Env.require("APP_KEY", "DB_URL")` (or an array): one `ConfigError` naming every missing variable.
 - A malformed line is a `ConfigError` with its file and line (`.env:3:
   expected KEY=value`).
 
@@ -56,7 +56,7 @@ say for a test).
 | `section::<T>(path)` | a new `T` whose fields are set from the map at `path`, by field name or its snake_case spelling, converted to each field's type |
 | `set(path, value)` / `setMany` / `merge(path, map)` (deep) / `push(path, item)` / `forget(path)` | |
 | `loadJson(file, path = "")` / `loadDir(dir)` | JSON files merged in (`config/mail.json` becomes `mail.*`) |
-| `require(paths)` | one `ConfigError` naming every missing setting |
+| `require("app.key", "app.url")`, or an array | one `ConfigError` naming every missing setting |
 | `toJson()` / `leaves()` | the whole tree, for a `config:show` command or a cache file |
 
 In JSON files, a string that is exactly `"${NAME}"` or `"${NAME:-default}"`
