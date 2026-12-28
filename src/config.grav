@@ -38,8 +38,8 @@ namespace apogee {
         // ── reading ────────────────────────────────────────────────────────────
         fn has(path: string) -> bool { return self.flat.containsKey(path); }
         fn get(path: string, fallback: any = null) -> any {
-            if (!self.flat.containsKey(path)) { return fallback; }
-            return self.flat[path];
+            let v = self.flat.getOr(path, null);
+            return v != null || self.flat.containsKey(path) ? v : fallback;    // (a setting can be null)
         }
         fn getString(path: string, fallback: string = "") -> string {
             let v = self.get(path);
@@ -89,6 +89,12 @@ namespace apogee {
             let missing = new Array<string>();
             for (p in paths) { let v = self.get(p); if (v == null || (v is string && v as string == "")) { missing.push(p); } }
             if (missing.size() > 0) { throw new ConfigError("missing configuration: " + Str.join(missing, ", ")); }
+        }
+        // The paths written out: require("app.key", "database.url").
+        fn require(...paths: string) {
+            let list = new Array<string>();
+            for (p in paths) { list.push(p); }
+            self.require(list);
         }
         // The whole tree (the live maps: change settings through set()).
         fn all() -> HashMap<string, any> { return self.tree; }
@@ -272,10 +278,8 @@ namespace apogee {
             if (t == "true" || t == "(true)") { return true; }
             if (t == "false" || t == "(false)") { return false; }
             if (t == "null" || t == "(null)") { return null; }
-            if (text != "" && Format.toIntOr(text, -1) as long == Integer.parseOr(text, -2)) { return Integer.parseOr(text, 0); }
-            let f = Format.toFloatOr(text, 0.5);
-            if (text != "" && (f != 0.5 || text == "0.5")) { return f; }
-            return text;
+            if (Format.isLong(text) && Integer.tryParse(text) != null) { return Integer.parseOr(text, 0); }
+            return Format.isFloat(text) ? Format.toFloatOr(text, 0.0) as any : text as any;
         }
         static fn toJsonValue(v: any) -> JsonValue {
             if (v == null) { return Json.nil(); }
@@ -320,6 +324,7 @@ namespace apogee {
         static fn getMap(path: string) -> HashMap<string, any> { return Config.repo.getMap(path); }
         static fn section<T>(path: string) -> T { return Config.repo.section::<T>(path); }
         static fn require(paths: Array<string>) { Config.repo.require(paths); }
+        static fn require(...paths: string) { Config.repo.require(...paths); }
         static fn set(path: string, value: any) { Config.repo.set(path, value); }
         static fn merge(path: string, values: HashMap<string, any>) { Config.repo.merge(path, values); }
         static fn push(path: string, value: any) { Config.repo.push(path, value); }
